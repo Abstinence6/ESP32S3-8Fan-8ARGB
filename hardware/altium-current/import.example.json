@@ -1,0 +1,5 @@
+{
+  "project": "NewProject.PrjPcb",
+  "root_schematic": "Sheet1.SchDoc",
+  "board": "PCB1.PcbDoc"
+}

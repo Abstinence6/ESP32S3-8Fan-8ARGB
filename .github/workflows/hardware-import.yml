@@ -1,0 +1,124 @@
+name: Hardware - import current Altium
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'hardware/altium-current/**'
+concurrency:
+  group: hardware-altium-import
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      imported: ${{ steps.convert.outputs.imported }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - name: Require explicit current input
+        id: input
+        shell: bash
+        run: |
+          if [ -f hardware/altium-current/import.json ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "::error::Upload current Altium files and import.json first."
+            exit 1
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "No current import selected. Legacy project is untouched." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Import isolated native candidate
+        id: convert
+        if: steps.input.outputs.ready == 'true'
+        env:
+          KICAD_IMAGE: kicad/kicad:nightly-full
+        run: |
+          set -euo pipefail
+          if compgen -G 'hardware/kicad/*.kicad_pro' > /dev/null; then
+            echo "::error::An editable native project already exists. Do not overwrite it."
+            exit 1
+          fi
+          mkdir -p hardware-build
+          docker pull "$KICAD_IMAGE"
+          docker image inspect "$KICAD_IMAGE" --format '{{json .RepoDigests}}' > hardware-build/image.json
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp --env GITHUB_SHA --entrypoint /bin/sh \
+            -v "$PWD:/repo:ro" -v "$PWD/hardware-build:/out" -w /repo "$KICAD_IMAGE" \
+            -c 'python3 hardware/tools/eda.py import --source /repo/hardware/altium-current --out /out/import'
+          python3 hardware/tools/eda.py candidate --import-dir hardware-build/import --destination hardware-build/native
+          echo "imported=true" >> "$GITHUB_OUTPUT"
+      - name: Upload candidate and import evidence
+        if: always() && steps.input.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: current-altium-import
+          path: |
+            hardware-build/native/
+            hardware-build/import/import-report.json
+            hardware-build/import/logs/
+            hardware-build/image.json
+          if-no-files-found: warn
+      - name: Review candidate (violations do not block repair)
+        if: steps.convert.outputs.imported == 'true'
+        env:
+          KICAD_IMAGE: kicad/kicad:nightly-full
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp --env GITHUB_SHA --entrypoint /bin/sh \
+            -v "$PWD:/repo:ro" -v "$PWD/hardware-build:/out" -w /repo "$KICAD_IMAGE" \
+            -c 'python3 hardware/tools/eda.py review --source /out/native --out /out/review' || rc=$?
+          echo "Review exit: ${rc:-0}"
+          test -f hardware-build/review/status.json || exit 1
+          cat hardware-build/review/status.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload review
+        if: always() && steps.convert.outputs.imported == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: current-altium-review
+          path: hardware-build/review/
+          if-no-files-found: warn
+      - name: Upload native-only candidate
+        if: steps.convert.outputs.imported == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-for-review
+          path: hardware-build/native/
+          if-no-files-found: error
+  candidate-branch:
+    needs: import
+    if: needs.import.outputs.imported == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-for-review
+          path: hardware-build/native
+      - name: Publish candidate branch, never main
+        run: |
+          set -euo pipefail
+          if compgen -G 'hardware/kicad/*.kicad_pro' > /dev/null; then
+            echo "::error::Native project already exists."
+            exit 1
+          fi
+          branch="hardware-import/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          mkdir -p hardware/kicad
+          cp -a hardware-build/native/. hardware/kicad/
+          git add -- hardware/kicad
+          git -c user.name='hardware-import[bot]' -c user.email='hardware-import[bot]@users.noreply.github.com' commit -m "Candidate KiCad import from $GITHUB_SHA (review required)"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "## Candidate (not validated)" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Review native files]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$branch/hardware/kicad)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Main and legacy Altium files were not modified." >> "$GITHUB_STEP_SUMMARY"

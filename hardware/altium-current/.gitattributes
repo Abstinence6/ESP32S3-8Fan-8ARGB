@@ -1,0 +1,10 @@
+*.PrjPcb -text
+*.PcbDoc binary
+*.SchDoc binary
+*.PcbLib binary
+*.SchLib binary
+*.IntLib binary
+*.step -text
+*.STEP -text
+*.stp -text
+*.STP -text

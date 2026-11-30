@@ -1,0 +1,108 @@
+name: Hardware - KiCad review and web preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'hardware/kicad/**'
+      - 'hardware/tools/**'
+      - '.github/workflows/hardware-review.yml'
+  pull_request:
+    paths:
+      - 'hardware/kicad/**'
+      - 'hardware/tools/**'
+      - '.github/workflows/hardware-review.yml'
+  workflow_dispatch:
+    inputs:
+      publish_pages:
+        description: Publish the review to GitHub Pages (requires Pages enabled)
+        type: boolean
+        default: false
+      manufacturing_draft:
+        description: Export draft Gerbers/drills only if ERC and DRC pass
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: hardware-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      rules: ${{ steps.review.outputs.exit_code }}
+      ready: ${{ steps.review.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - name: Pipeline regression tests
+        run: python3 -m unittest discover -s hardware/tools -p 'test_*.py' -v
+      - name: Build review
+        id: review
+        env:
+          KICAD_IMAGE: kicad/kicad:nightly-full
+          DRAFT: ${{ inputs.manufacturing_draft }}
+          PROJECT_URL: ${{ github.server_url }}/${{ github.repository }}/tree/${{ github.sha }}/hardware/kicad
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p hardware-build
+          if [ ! -f hardware/kicad/NotOnlyFans.kicad_pro ]; then
+            python3 hardware/tools/eda.py review --out hardware-build/site
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "exit_code=0" >> "$GITHUB_OUTPUT"
+          else
+            docker pull "$KICAD_IMAGE"
+            docker image inspect "$KICAD_IMAGE" --format '{{json .RepoDigests}}' > hardware-build/image.json
+            args=()
+            if [ "$DRAFT" = true ]; then args+=(--manufacturing-draft); fi
+            rc=0
+            docker run --rm --network none --user "$(id -u):$(id -g)" \
+              --env HOME=/tmp --env GITHUB_SHA --entrypoint python3 \
+              -v "$PWD:/repo:ro" -v "$PWD/hardware-build:/out" -w /repo "$KICAD_IMAGE" \
+              hardware/tools/eda.py review --source /repo/hardware/kicad \
+              --out /out/site --project-url "$PROJECT_URL" "${args[@]}" || rc=$?
+            test -f hardware-build/site/status.json
+            cp hardware-build/image.json hardware-build/site/image.json
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+          fi
+          echo '## KiCad review status' >> "$GITHUB_STEP_SUMMARY"
+          cat hardware-build/site/status.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload mobile preview and verification reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: hardware-review
+          path: hardware-build/site/
+          if-no-files-found: error
+      - name: Prepare website
+        if: github.ref == 'refs/heads/main' && (inputs.publish_pages == true || vars.HARDWARE_PAGES == 'true')
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: hardware-build/site
+  pages:
+    needs: review
+    if: github.ref == 'refs/heads/main' && (inputs.publish_pages == true || vars.HARDWARE_PAGES == 'true')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Publish current review
+        id: deploy
+        uses: actions/deploy-pages@v4
+  gate:
+    needs: review
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if native verification or export failed
+        env:
+          REVIEW_EXIT: ${{ needs.review.outputs.rules }}
+        run: test "$REVIEW_EXIT" = "0"
