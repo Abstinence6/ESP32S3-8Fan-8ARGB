@@ -4,12 +4,14 @@ on:
     branches: [main]
     paths:
       - 'hardware/kicad/**'
+      - 'hardware/altium-current/**'
       - 'hardware/legacy-preview.json'
       - 'hardware/tools/**'
       - '.github/workflows/hardware-review.yml'
   pull_request:
     paths:
       - 'hardware/kicad/**'
+      - 'hardware/altium-current/**'
       - 'hardware/legacy-preview.json'
       - 'hardware/tools/**'
       - '.github/workflows/hardware-review.yml'
@@ -75,6 +77,27 @@ jobs:
             fi
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+          elif [ ! -f hardware/kicad/NotOnlyFans.kicad_pro ] && [ -f hardware/altium-current/import.json ]; then
+            # Current source preview only; never replace editable native files.
+            if ! docker pull "$KICAD_IMAGE"; then
+              KICAD_IMAGE=kicad/kicad:10.0.8-full
+              docker pull "$KICAD_IMAGE"
+            fi
+            docker image inspect "$KICAD_IMAGE" --format '{{json .RepoDigests}}' > hardware-build/image.json
+            rc=0
+            docker run --rm --network none --user "$(id -u):$(id -g)" \
+              --env HOME=/tmp --env GITHUB_SHA --entrypoint python3 \
+              -v "$PWD:/repo:ro" -v "$PWD/hardware-build:/out" -w /repo "$KICAD_IMAGE" \
+              hardware/tools/legacy_preview.py --current --source /repo/hardware/altium-current \
+              --config /repo/hardware/altium-current/import.json --out /out/site \
+              --native /out/current-preview-native || rc=$?
+            test -f hardware-build/site/status.json
+            cp hardware-build/image.json hardware-build/site/image.json
+            if test -f hardware-build/current-preview-native/NotOnlyFans.kicad_pcb && test -f hardware-build/current-preview-native/current-preview-provenance.json; then
+              echo "current_preview=true" >> "$GITHUB_OUTPUT"
+            fi
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "exit_code=1" >> "$GITHUB_OUTPUT"
           elif [ ! -f hardware/kicad/NotOnlyFans.kicad_pro ]; then
             python3 hardware/tools/eda.py review --out hardware-build/site
             echo "ready=false" >> "$GITHUB_OUTPUT"
@@ -100,6 +123,7 @@ jobs:
       - name: Add interactive KiCanvas preview
         env:
           LEGACY: ${{ steps.review.outputs.legacy }}
+          CURRENT_PREVIEW: ${{ steps.review.outputs.current_preview }}
         run: |
           set -euo pipefail
           source=hardware/kicad
@@ -107,6 +131,9 @@ jobs:
           if [ "$LEGACY" = true ]; then
             source=hardware-build/legacy-native
             args+=(--legacy)
+          elif [ "$CURRENT_PREVIEW" = true ]; then
+            source=hardware-build/current-preview-native
+            args+=(--current-preview)
           fi
           if [ ! -s "$source/NotOnlyFans.kicad_pcb" ]; then exit 0; fi
           mkdir -p hardware-build/kicanvas
@@ -128,6 +155,13 @@ jobs:
         with:
           name: legacy-native
           path: hardware-build/legacy-native/
+          if-no-files-found: error
+      - name: Upload current preview native files
+        if: steps.review.outputs.current_preview == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: current-preview-native
+          path: hardware-build/current-preview-native/
           if-no-files-found: error
       - name: Prepare website
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_pages == true)

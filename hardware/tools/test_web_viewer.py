@@ -44,6 +44,13 @@ class WebViewerTests(unittest.TestCase):
         self.assertIn("files/sub/Power%20sheet.kicad_sch",
                       (self.site / "viewer" / "schematic.html").read_text())
 
+    def test_current_preview_warning(self):
+        self.pcb.write_text("(kicad_pcb)")
+        self.assertTrue(stage_viewer(self.site, self.source, self.bundle, self.license, current_preview=True))
+        page = (self.site / "viewer/index.html").read_text(encoding="utf-8")
+        self.assertIn("пробний імпорт, не верифіковано", page)
+        self.assertNotIn("Архівна плата", page)
+
     def test_no_board_no_viewer(self):
         self.assertFalse(self.stage())
         self.assertFalse((self.site / "viewer").exists())

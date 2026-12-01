@@ -10,7 +10,7 @@ def url(path):
     return html.escape(quote(path.as_posix(), safe="/"), quote=True)
 
 
-def stage_viewer(site, source, bundle, license_path, legacy=False):
+def stage_viewer(site, source, bundle, license_path, legacy=False, current_preview=False):
     board = source / "NotOnlyFans.kicad_pcb"
     if not board.is_file() or board.is_symlink() or not board.stat().st_size:
         return False
@@ -46,7 +46,11 @@ def stage_viewer(site, source, bundle, license_path, legacy=False):
         shutil.copyfile(bundle, viewer / "kicanvas.js")
         shutil.copyfile(license_path, viewer / "LICENSE.md")
 
-    revision = "Архівна плата — демонстрація, не актуальний проєкт." if legacy else "Поточна ревізія"
+    if legacy and current_preview:
+        raise ValueError("Conflicting preview modes")
+    revision = ("Архівна плата — демонстрація, не актуальний проєкт." if legacy else
+                "Актуальні вихідники — пробний імпорт, не верифіковано. Не для виробництва." if current_preview else
+                "Поточна ревізія")
     scheme_link = '<a href="schematic.html">Схема</a>' if schematics else ""
     download = f'<a href="{url(pcb)}" download>Завантажити PCB</a>'
     script = '<script type="module" src="./kicanvas.js"></script>' if online else ""
@@ -99,8 +103,9 @@ def main():
     for name in ("site", "source", "bundle", "license"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--legacy", action="store_true")
+    parser.add_argument("--current-preview", action="store_true")
     args = parser.parse_args()
-    stage_viewer(args.site, args.source, args.bundle, args.license, args.legacy)
+    stage_viewer(args.site, args.source, args.bundle, args.license, args.legacy, args.current_preview)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Explicit archival trial: no changes to the Altium source or current KiCad."""
+"""Isolated preview of an explicitly selected Altium revision; never promote partial imports."""
 from __future__ import annotations
 import argparse
 import json
@@ -10,22 +10,28 @@ import tempfile
 import eda
 
 
-def preview(source, config, out, native, project_url=""):
+def preview(source, config, out, native, project_url="", *, current=False):
+    prefix = "CURRENT_PREVIEW" if current else "ARCHIVAL"
+    revision = "CURRENT_ALTIUM_PREVIEW_ONLY" if current else "ARCHIVAL_DEMO_ONLY"
+    banner = "АКТУАЛЬНІ ВИХІДНИКИ — пробний імпорт" if current else "АРХІВНА РЕВІЗІЯ"
+    provenance = "current-preview" if current else "legacy"
+    report_name = provenance + "-import.json"
+    zip_name = provenance + "-kicad.zip"
     source, out, native = (p.resolve() for p in (source, out, native))
     if any(p.is_relative_to(source) or source.is_relative_to(p)
            for p in (out, native)):
-        eda.fail("Legacy output must be separate from source")
+        eda.fail("Preview output must be separate from source")
     if out.exists() or native.exists():
         eda.fail("Refusing to overwrite preview")
     manifest = json.loads(config.read_text(encoding="utf-8"))
     before = eda.fingerprint(source)
-    with tempfile.TemporaryDirectory(prefix="altium-legacy-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="altium-preview-") as tmp:
         work = Path(tmp)
         copied = work / "source"
         shutil.copytree(source, copied)
         eda.json_write(copied / "import.json", manifest)
         project, sch, board, sheets, missing = eda.select_sources(copied)
-        report = {"revision": "ARCHIVAL_DEMO_ONLY", "source_commit": eda.os_commit(),
+        report = {"revision": revision, "source_commit": eda.os_commit(),
                   "source_files": before, "source_sheet_count": len(sheets),
                   "missing_external_libraries": missing}
         full = False
@@ -40,17 +46,20 @@ def preview(source, config, out, native, project_url=""):
             if native.exists():
                 shutil.rmtree(native)
         if full:
-            report["status"] = "ARCHIVAL_FULL_IMPORT_NOT_VALIDATED"
+            report["status"] = prefix + "_FULL_IMPORT_NOT_VALIDATED"
             rc = eda.review(native, out, manufacture=False, project_url=project_url)
             if (attempt / "logs").is_dir():
                 shutil.copytree(attempt / "logs", out / "logs" / "import")
             status = json.loads((out / "status.json").read_text(encoding="utf-8"))
             status["status"] = report["status"]
-            status["revision"] = "ARCHIVAL_DEMO_ONLY"
+            status["revision"] = revision
+            if current:
+                status["rules_pass"] = False
+                status["all_tasks_pass"] = False
             eda.json_write(out / "status.json", status)
-            eda.json_write(out / "legacy-import.json", report)
+            eda.json_write(out / report_name, report)
             eda.link_index(out, status["results"],
-                           "АРХІВНА РЕВІЗІЯ — пробний повний імпорт. Не актуальна плата. Не для виробництва.",
+                           banner + " — повний імпорт не верифіковано. Не для виробництва.",
                            project_url)
         else:
             native.mkdir(parents=True)
@@ -92,35 +101,36 @@ def preview(source, config, out, native, project_url=""):
                     task("render_" + side, ["pcb", "render", "--side", side, "--width", "1400",
                          "--height", "1000", "--quality", "basic", "-o", out / (side + ".png"), pcb])
                 task("STEP", ["pcb", "export", "step", "-o", out / "board.step", pcb])
-            report["status"] = "ARCHIVAL_PCB_ONLY" if valid else "ARCHIVAL_IMPORT_FAILED"
+            report["status"] = prefix + ("_PCB_ONLY" if valid else "_IMPORT_FAILED")
             report["full_import_error"] = failure
-            status = {"status": report["status"], "revision": "ARCHIVAL_DEMO_ONLY",
+            status = {"status": report["status"], "revision": revision, "commit": eda.os_commit(),
                       "rules_pass": False, "all_tasks_pass": False, "results": statuses}
             eda.json_write(out / "status.json", status)
-            eda.json_write(out / "legacy-import.json", report)
+            eda.json_write(out / report_name, report)
             eda.link_index(out, statuses,
-                ("АРХІВНА РЕВІЗІЯ — імпортовано тільки PCB. Схема та відповідність мереж не перевірені. Не для виробництва."
-                 if valid else "АРХІВНА РЕВІЗІЯ — імпорт не виконано. Дивись звіти."),
+                (banner + " — імпортовано тільки PCB. Схема та відповідність мереж не перевірені. Не для виробництва."
+                 if valid else banner + " — імпорт не виконано. Дивись звіти."),
                 project_url if valid else "")
             # Partial success must never pass the full-project gate.
             rc = 1
         if eda.fingerprint(source) != before:
-            eda.fail("Legacy source changed during preview")
-        if report["status"] != "ARCHIVAL_IMPORT_FAILED":
-            eda.json_write(native / "legacy-provenance.json", report)
+            eda.fail("Altium source changed during preview")
+        if report["status"] != prefix + "_IMPORT_FAILED":
+            eda.json_write(native / (provenance + "-provenance.json"), report)
             # Include a ZIP with actual native design (and all dependencies)
             # in the public review so it can be opened in KiCad without CI login.
-            with eda.zipfile.ZipFile(out / "legacy-kicad.zip", "w", eda.zipfile.ZIP_DEFLATED) as z:
+            with eda.zipfile.ZipFile(out / zip_name, "w", eda.zipfile.ZIP_DEFLATED) as z:
                 for p in sorted(native.rglob("*")):
                     if p.is_file() and (p.suffix.lower() in eda.NATIVE_EXTENSIONS
                                        or p.name in eda.NATIVE_NAMES
                                        or p.name.endswith("provenance.json")):
                         z.write(p, p.relative_to(native))
             eda.link_index(out, status["results"],
-                ("АРХІВНА РЕВІЗІЯ — пробний повний імпорт; не актуальна плата. Не для виробництва."
-                 if full else "АРХІВНА РЕВІЗІЯ — тільки PCB; схема ще не імпортована. Не для виробництва."),
+                (banner + " — повний імпорт не верифіковано. Не для виробництва."
+                 if full else banner + " — тільки PCB; схема ще не імпортована. Не для виробництва."),
                 project_url)
-        return rc
+        # Current Altium preview is never an approved editable project.
+        return 1 if current else rc
 
 
 def main():
@@ -130,11 +140,12 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--native", type=Path, required=True)
     parser.add_argument("--project-url", default="")
+    parser.add_argument("--current", action="store_true", help="Explicit current Altium input; preview only")
     args = parser.parse_args()
     try:
-        return preview(args.source, args.config, args.out, args.native, args.project_url)
+        return preview(args.source, args.config, args.out, args.native, args.project_url, current=args.current)
     except (eda.DesignError, OSError, ValueError, TypeError, KeyError) as exc:
-        print("Archive preview: " + str(exc))
+        print("Altium preview: " + str(exc))
         return 2
 
 
