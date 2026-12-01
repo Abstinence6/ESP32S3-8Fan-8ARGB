@@ -97,6 +97,25 @@ jobs:
           fi
           echo '## KiCad review status' >> "$GITHUB_STEP_SUMMARY"
           cat hardware-build/site/status.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Add interactive KiCanvas preview
+        env:
+          LEGACY: ${{ steps.review.outputs.legacy }}
+        run: |
+          set -euo pipefail
+          source=hardware/kicad
+          args=()
+          if [ "$LEGACY" = true ]; then
+            source=hardware-build/legacy-native
+            args+=(--legacy)
+          fi
+          if [ ! -s "$source/NotOnlyFans.kicad_pcb" ]; then exit 0; fi
+          mkdir -p hardware-build/kicanvas
+          if ! curl -fLsS --max-time 45 --retry 1 https://kicanvas.org/kicanvas/kicanvas.js -o hardware-build/kicanvas/kicanvas.js ||
+             ! curl -fLsS --max-time 45 --retry 1 https://raw.githubusercontent.com/theacodes/kicanvas/main/LICENSE.md -o hardware-build/kicanvas/LICENSE.md; then
+            rm -f hardware-build/kicanvas/kicanvas.js hardware-build/kicanvas/LICENSE.md
+            echo "::warning::KiCanvas bundle unavailable; static preview retained."
+          fi
+          python3 hardware/tools/web_viewer.py --site hardware-build/site --source "$source" --bundle hardware-build/kicanvas/kicanvas.js --license hardware-build/kicanvas/LICENSE.md "${args[@]}"
       - name: Upload mobile preview and verification reports
         uses: actions/upload-artifact@v4
         with:
