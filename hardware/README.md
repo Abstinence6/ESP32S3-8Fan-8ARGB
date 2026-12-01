@@ -57,14 +57,13 @@ SchLib/PcbLib/IntLib за наявності, моделі STEP та інші з
 можливості для нових форматів KiCad і телефона можуть бути обмежені.
 Статичні зображення, PDF і звіти є резервним варіантом.
 
-**GitHub Pages (не ввімкнено на момент підготовки):** у
-[Settings → Pages](https://github.com/Abstinence6/ESP32S3-8Fan-8ARGB/settings/pages) вибери Source = GitHub Actions.
-Для автоматичної публікації після змін створи repository variable
-HARDWARE_PAGES зі значенням true у Settings → Secrets and variables →
-Actions → Variables. Або вручну запусти workflow review з
-publish_pages=true. Підготовлена адаптивна сторінка показує схему,
-PCB, рендери і результати перевірок з ідентифікатором коміту.
-Pages публічна. Поки не ввімкнено, доступні артефакти та KiCanvas.
+**GitHub Pages:** [вебперегляд плати](https://abstinence6.github.io/ESP32S3-8Fan-8ARGB/).
+Pages увімкнено. Після змін нативного проєкту або сценаріїв перевірки
+в main сторінка публікується автоматично. Ручний запуск hardware-review
+також публікує сторінку за замовчуванням (publish_pages=true).
+Додаткова repository variable не потрібна.
+Адаптивна сторінка показує схему, PCB, рендери і результати перевірок
+з ідентифікатором коміту. Pages публічна.
 
 ## 4. Редагування / випуск
 

@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       publish_pages:
-        description: Publish the review to GitHub Pages (requires Pages enabled)
+        description: Publish the review to GitHub Pages
         type: boolean
-        default: false
+        default: true
       manufacturing_draft:
         description: Export draft Gerbers/drills only if ERC and DRC pass
         type: boolean
@@ -79,13 +79,13 @@ jobs:
           path: hardware-build/site/
           if-no-files-found: error
       - name: Prepare website
-        if: github.ref == 'refs/heads/main' && (inputs.publish_pages == true || vars.HARDWARE_PAGES == 'true')
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_pages == true)
         uses: actions/upload-pages-artifact@v3
         with:
           path: hardware-build/site
   pages:
     needs: review
-    if: github.ref == 'refs/heads/main' && (inputs.publish_pages == true || vars.HARDWARE_PAGES == 'true')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_pages == true)
     runs-on: ubuntu-latest
     permissions:
       pages: write
