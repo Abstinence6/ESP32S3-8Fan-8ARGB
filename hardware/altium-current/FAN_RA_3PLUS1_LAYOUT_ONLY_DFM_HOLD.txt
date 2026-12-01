@@ -1,0 +1,3 @@
+FABRICATION HOLD - DO NOT FABRICATE OR ASSEMBLE
+FAN_RA_3PLUS1_LAYOUT_ONLY_DFM_HOLD
+Custom four-contact right-angle WIP layout only. Use board-local pad anchors and 2.54 mm nominal pitch; no released connector MPN, hole pattern, body, key, mating, enclosure, or DFM qualification. No power-up.

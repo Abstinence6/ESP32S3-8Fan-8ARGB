@@ -1,4 +1,6 @@
 *.PrjPcb -text
+*.PrjPcbStructure -text
+FAN_RA_3PLUS1_LAYOUT_ONLY_DFM_HOLD.txt -text
 *.PcbDoc binary
 *.SchDoc binary
 *.PcbLib binary
