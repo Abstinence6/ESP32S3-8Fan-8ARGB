@@ -15,7 +15,10 @@ class LegacyPreviewTests(unittest.TestCase):
     def test_current_board_is_not_archive_or_approved(self):
         self.check_partial(True)
 
-    def check_partial(self, current):
+    def test_current_unrouted_before_exports(self):
+        self.check_partial(True, unroute=True)
+
+    def check_partial(self, current, unroute=False):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "old"
@@ -33,11 +36,16 @@ class LegacyPreviewTests(unittest.TestCase):
                 calls.append(args)
                 log.write_text("mock output")
                 if args[1:3] == ["pcb", "import"]:
-                    Path(args[args.index("-o") + 1]).write_text("(kicad_pcb (version 20250121))")
+                    Path(args[args.index("-o") + 1]).write_text("(kicad_pcb (version 20250121) (footprint \"X\") (segment (net \"A\")) (via (net \"A\")))")
+                elif unroute:
+                    board = Path(args[-1])
+                    if board.suffix == ".kicad_pcb":
+                        self.assertNotIn("(segment ", board.read_text())
+                        self.assertNotIn("(via ", board.read_text())
                 return 0
             with patch.object(eda, "migrate", side_effect=eda.DesignError("No CLI full import")):
                 with patch.object(eda, "run", side_effect=fake_run):
-                    rc = legacy_preview.preview(source, config, root / "site", root / "native", current=current)
+                    rc = legacy_preview.preview(source, config, root / "site", root / "native", current=current, unroute=unroute)
             self.assertEqual(rc, 1)
             self.assertEqual(eda.fingerprint(source), before)
             status = json.loads((root / "site/status.json").read_text())
@@ -49,6 +57,10 @@ class LegacyPreviewTests(unittest.TestCase):
             self.assertTrue((root / ("site/current-preview-kicad.zip" if current else "site/legacy-kicad.zip")).is_file())
             self.assertTrue((root / ("native/current-preview-provenance.json" if current else "native/legacy-provenance.json")).is_file())
             self.assertIn("АКТУАЛЬНІ ВИХІДНИКИ" if current else "АРХІВНА РЕВІЗІЯ", (root / "site/index.html").read_text())
+            if unroute:
+                self.assertEqual(status["routing_removed"]["segments"], 1)
+                self.assertEqual(status["routing_removed"]["vias"], 1)
+                self.assertIn("БЕЗ ТРАСУВАННЯ", (root / "site/index.html").read_text())
             self.assertFalse(any("gerbers" in cmd or "drill" in cmd for cmd in calls))
 
 

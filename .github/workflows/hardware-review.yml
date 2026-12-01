@@ -38,6 +38,7 @@ jobs:
       rules: ${{ steps.review.outputs.exit_code }}
       ready: ${{ steps.review.outputs.ready }}
       legacy: ${{ steps.review.outputs.legacy }}
+      current_preview: ${{ steps.review.outputs.current_preview }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -78,19 +79,20 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
           elif [ ! -f hardware/kicad/NotOnlyFans.kicad_pro ] && [ -f hardware/altium-current/import.json ]; then
-            # Current source preview only; never replace editable native files.
+            # User-requested unrouted placement candidate; never overwrite original design.
             if ! docker pull "$KICAD_IMAGE"; then
               KICAD_IMAGE=kicad/kicad:10.0.8-full
               docker pull "$KICAD_IMAGE"
             fi
             docker image inspect "$KICAD_IMAGE" --format '{{json .RepoDigests}}' > hardware-build/image.json
             rc=0
+            candidate_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/hardware-unrouted/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/hardware/unrouted-kicad"
             docker run --rm --network none --user "$(id -u):$(id -g)" \
               --env HOME=/tmp --env GITHUB_SHA --entrypoint python3 \
               -v "$PWD:/repo:ro" -v "$PWD/hardware-build:/out" -w /repo "$KICAD_IMAGE" \
-              hardware/tools/legacy_preview.py --current --source /repo/hardware/altium-current \
+              hardware/tools/legacy_preview.py --current --unroute --source /repo/hardware/altium-current \
               --config /repo/hardware/altium-current/import.json --out /out/site \
-              --native /out/current-preview-native || rc=$?
+              --native /out/current-preview-native --project-url "$candidate_url" || rc=$?
             test -f hardware-build/site/status.json
             cp hardware-build/image.json hardware-build/site/image.json
             if test -f hardware-build/current-preview-native/NotOnlyFans.kicad_pcb && test -f hardware-build/current-preview-native/current-preview-provenance.json; then
@@ -193,6 +195,31 @@ jobs:
           git -c user.name='hardware-import[bot]' -c user.email='hardware-import[bot]@users.noreply.github.com' commit -m "Archive-only KiCad trial; not current hardware"
           git push origin "HEAD:refs/heads/$branch"
           echo "[Archived candidate]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$branch/hardware/legacy-kicad)" >> "$GITHUB_STEP_SUMMARY"
+  unrouted-candidate:
+    needs: review
+    if: github.ref == 'refs/heads/main' && needs.review.outputs.current_preview == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: current-preview-native
+          path: hardware-build/current-preview-native
+      - name: Commit unrouted placement candidate
+        run: |
+          set -euo pipefail
+          branch="hardware-unrouted/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          mkdir -p hardware/unrouted-kicad
+          cp -a hardware-build/current-preview-native/. hardware/unrouted-kicad/
+          git add -- hardware/unrouted-kicad
+          git -c user.name='hardware-import[bot]' -c user.email='hardware-import[bot]@users.noreply.github.com' commit -m "Unrouted current placement candidate; not fabrication-ready"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "[Unrouted candidate]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$branch/hardware/unrouted-kicad)" >> "$GITHUB_STEP_SUMMARY"
   pages:
     needs: review
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_pages == true)

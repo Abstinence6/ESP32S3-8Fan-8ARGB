@@ -8,12 +8,17 @@ import shutil
 import tempfile
 
 import eda
+from strip_routing import strip_routing
 
 
-def preview(source, config, out, native, project_url="", *, current=False):
+def preview(source, config, out, native, project_url="", *, current=False, unroute=False):
+    if unroute and not current:
+        eda.fail("Unrouting is only allowed on explicit current preview copies")
     prefix = "CURRENT_PREVIEW" if current else "ARCHIVAL"
     revision = "CURRENT_ALTIUM_PREVIEW_ONLY" if current else "ARCHIVAL_DEMO_ONLY"
     banner = "АКТУАЛЬНІ ВИХІДНИКИ — пробний імпорт" if current else "АРХІВНА РЕВІЗІЯ"
+    if unroute:
+        banner += " — БЕЗ ТРАСУВАННЯ"
     provenance = "current-preview" if current else "legacy"
     report_name = provenance + "-import.json"
     zip_name = provenance + "-kicad.zip"
@@ -46,6 +51,8 @@ def preview(source, config, out, native, project_url="", *, current=False):
             if native.exists():
                 shutil.rmtree(native)
         if full:
+            if unroute:
+                report["routing_removed"] = strip_routing(native / "NotOnlyFans.kicad_pcb")
             report["status"] = prefix + "_FULL_IMPORT_NOT_VALIDATED"
             rc = eda.review(native, out, manufacture=False, project_url=project_url)
             if (attempt / "logs").is_dir():
@@ -83,6 +90,8 @@ def preview(source, config, out, native, project_url="", *, current=False):
                     valid = fh.read(128).lstrip().startswith("(kicad_pcb")
             statuses["PCB_import"] = "PASS" if valid else f"FAILED (exit {import_rc})"
             if valid:
+                if unroute:
+                    report["routing_removed"] = strip_routing(pcb)
                 def task(name, args, rule=False):
                     ret = eda.run([eda.CLI, *args], logs / (name + ".txt"),
                                   cwd=native, timeout=240)
@@ -113,6 +122,15 @@ def preview(source, config, out, native, project_url="", *, current=False):
                 project_url if valid else "")
             # Partial success must never pass the full-project gate.
             rc = 1
+        if "routing_removed" in report:
+            removed = report["routing_removed"]
+            status["routing_removed"] = removed
+            status["results"]["Routing_removed"] = (
+                f"Segments: {removed['segments']}; arcs: {removed['arcs']}; vias: {removed['vias']}; "
+                f"footprints preserved: {removed['footprints_preserved']}"
+            )
+            eda.json_write(out / "status.json", status)
+            eda.json_write(out / report_name, report)
         if eda.fingerprint(source) != before:
             eda.fail("Altium source changed during preview")
         if report["status"] != prefix + "_IMPORT_FAILED":
@@ -141,9 +159,10 @@ def main():
     parser.add_argument("--native", type=Path, required=True)
     parser.add_argument("--project-url", default="")
     parser.add_argument("--current", action="store_true", help="Explicit current Altium input; preview only")
+    parser.add_argument("--unroute", action="store_true", help="Strip board-level tracks and vias from preview")
     args = parser.parse_args()
     try:
-        return preview(args.source, args.config, args.out, args.native, args.project_url, current=args.current)
+        return preview(args.source, args.config, args.out, args.native, args.project_url, current=args.current, unroute=args.unroute)
     except (eda.DesignError, OSError, ValueError, TypeError, KeyError) as exc:
         print("Altium preview: " + str(exc))
         return 2

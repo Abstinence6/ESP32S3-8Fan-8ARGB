@@ -1,6 +1,7 @@
 """Publish a read-only interactive KiCanvas view alongside the static review."""
 import argparse
 import html
+import json
 import shutil
 from pathlib import Path
 from urllib.parse import quote
@@ -51,6 +52,11 @@ def stage_viewer(site, source, bundle, license_path, legacy=False, current_previ
     revision = ("Архівна плата — демонстрація, не актуальний проєкт." if legacy else
                 "Актуальні вихідники — пробний імпорт, не верифіковано. Не для виробництва." if current_preview else
                 "Поточна ревізія")
+    provenance = source / "current-preview-provenance.json"
+    if current_preview and provenance.is_file():
+        report = json.loads(provenance.read_text(encoding="utf-8"))
+        if "routing_removed" in report:
+            revision += " · БЕЗ ТРАСУВАННЯ"
     scheme_link = '<a href="schematic.html">Схема</a>' if schematics else ""
     download = f'<a href="{url(pcb)}" download>Завантажити PCB</a>'
     script = '<script type="module" src="./kicanvas.js"></script>' if online else ""
