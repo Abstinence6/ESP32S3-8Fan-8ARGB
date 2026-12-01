@@ -4,11 +4,13 @@ on:
     branches: [main]
     paths:
       - 'hardware/kicad/**'
+      - 'hardware/legacy-preview.json'
       - 'hardware/tools/**'
       - '.github/workflows/hardware-review.yml'
   pull_request:
     paths:
       - 'hardware/kicad/**'
+      - 'hardware/legacy-preview.json'
       - 'hardware/tools/**'
       - '.github/workflows/hardware-review.yml'
   workflow_dispatch:
@@ -33,6 +35,7 @@ jobs:
     outputs:
       rules: ${{ steps.review.outputs.exit_code }}
       ready: ${{ steps.review.outputs.ready }}
+      legacy: ${{ steps.review.outputs.legacy }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,7 +53,29 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p hardware-build
-          if [ ! -f hardware/kicad/NotOnlyFans.kicad_pro ]; then
+          if [ ! -f hardware/kicad/NotOnlyFans.kicad_pro ] && [ ! -f hardware/altium-current/import.json ] && [ -f hardware/legacy-preview.json ]; then
+            # User-authorized archival demonstration, never the active design.
+            if ! docker pull "$KICAD_IMAGE"; then
+              KICAD_IMAGE=kicad/kicad:10.0.8-full
+              docker pull "$KICAD_IMAGE"
+            fi
+            docker image inspect "$KICAD_IMAGE" --format '{{json .RepoDigests}}' > hardware-build/image.json
+            rc=0
+            candidate_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/hardware-legacy-preview/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/hardware/legacy-kicad"
+            docker run --rm --network none --user "$(id -u):$(id -g)" \
+              --env HOME=/tmp --env GITHUB_SHA --entrypoint python3 \
+              -v "$PWD:/repo:ro" -v "$PWD/hardware-build:/out" -w /repo "$KICAD_IMAGE" \
+              hardware/tools/legacy_preview.py --source /repo/hardware/NotOnlyFans \
+              --config /repo/hardware/legacy-preview.json --out /out/site \
+              --native /out/legacy-native --project-url "$candidate_url" || rc=$?
+            test -f hardware-build/site/status.json
+            cp hardware-build/image.json hardware-build/site/image.json
+            if test -f hardware-build/legacy-native/NotOnlyFans.kicad_pcb && test -f hardware-build/legacy-native/legacy-provenance.json; then
+              echo "legacy=true" >> "$GITHUB_OUTPUT"
+            fi
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+          elif [ ! -f hardware/kicad/NotOnlyFans.kicad_pro ]; then
             python3 hardware/tools/eda.py review --out hardware-build/site
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo "exit_code=0" >> "$GITHUB_OUTPUT"
@@ -78,11 +103,43 @@ jobs:
           name: hardware-review
           path: hardware-build/site/
           if-no-files-found: error
+      - name: Upload legacy native files
+        if: steps.review.outputs.legacy == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-native
+          path: hardware-build/legacy-native/
+          if-no-files-found: error
       - name: Prepare website
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_pages == true)
         uses: actions/upload-pages-artifact@v3
         with:
           path: hardware-build/site
+  legacy-candidate:
+    needs: review
+    if: github.ref == 'refs/heads/main' && needs.review.outputs.legacy == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: legacy-native
+          path: hardware-build/legacy-native
+      - name: Commit archived native candidate only
+        run: |
+          set -euo pipefail
+          branch="hardware-legacy-preview/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          mkdir -p hardware/legacy-kicad
+          cp -a hardware-build/legacy-native/. hardware/legacy-kicad/
+          git add -- hardware/legacy-kicad
+          git -c user.name='hardware-import[bot]' -c user.email='hardware-import[bot]@users.noreply.github.com' commit -m "Archive-only KiCad trial; not current hardware"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "[Archived candidate]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/tree/$branch/hardware/legacy-kicad)" >> "$GITHUB_STEP_SUMMARY"
   pages:
     needs: review
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish_pages == true)

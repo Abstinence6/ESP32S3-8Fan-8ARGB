@@ -198,8 +198,7 @@ def migrate(source, out):
     # converted symbols beside the source during import.
     working = out / "source-copy"
     shutil.copytree(source, working)
-    copied_sch = working / sch.relative_to(source)
-    copied_pcb = working / pcb.relative_to(source)
+    copied_project = working / project.relative_to(source)
     manifest = {"status": "IMPORT_PENDING_REVIEW",
                 "source_commit": os_commit(),
                 "source_project": project.relative_to(source).as_posix(),
@@ -214,7 +213,7 @@ def migrate(source, out):
     if run([CLI, "import", "--help"], logs / "import-help.txt"):
         fail("Full-project CLI import is unavailable in this KiCad build; use a compatible nightly. No partial PCB will be published.")
     if run([CLI, "import", "--output", candidate / (STEM + ".kicad_pro"),
-            copied_pcb, copied_sch], logs / "import.txt", cwd=candidate):
+            copied_project], logs / "import.txt", cwd=candidate):
         fail("Full project import failed. See import.txt; candidate must not be published.")
     native_project(candidate)
     actual = len(list(candidate.rglob("*.kicad_sch")))
