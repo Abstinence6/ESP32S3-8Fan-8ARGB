@@ -57,6 +57,20 @@ g++ -std=c++17 -Wall -Wextra -Werror -Itest/native/mock -Iinclude \
   test/native/test_argb_budget.cpp -o "$out"
 "$out"
 
+# LC25's 3 A ceiling, NVS isolation and shared USB/LAN command validation;
+# compile the same behavior tests for legacy hardware to retain its 20 A limit.
+for lc25 in 0 1; do
+  g++ -std=c++17 -Wall -Wextra -Werror -DFANARGB_LC25_BOARD="$lc25" \
+    -DFANARGB_NATIVE_USB_BUILD=1 -DFANARGB_N16R8_SAFE=1 \
+    -DFANARGB_N16R8_FAN2_REROUTED=1 -DFANARGB_N16R8_PROTOTYPE=1 \
+    -Itest/native/mock -Iinclude \
+    test/native/mock/Arduino.cpp src/FanController.cpp src/ArgbController.cpp \
+    src/CoolingController.cpp src/NetworkRgbBridge.cpp src/MqttBridge.cpp \
+    src/PcPowerController.cpp src/HardwareTemperature.cpp src/SerialConsole.cpp \
+    test/native/test_lc25_argb_budget.cpp -o "$out"
+  "$out"
+done
+
 # Verify safety interlock in the unmodified default (FAN_DC_PWM_VALIDATED=0).
 g++ -std=c++17 -Wall -Wextra -Werror -Itest/native/mock -Iinclude \
   test/native/mock/Arduino.cpp src/FanController.cpp test/native/test_dc_guard.cpp -o "$out"
@@ -264,3 +278,23 @@ for dc in 0 1; do
     test/native/test_n16r8_prototype.cpp -o "$out"
   "$out"
 done
+
+# LC25 PCB: fixed design frequency, isolated hardware-specific NVS and a
+# locked DC interlock. The default frequency comes from the board profile.
+g++ -std=c++17 -Wall -Wextra -Werror -DFANARGB_LC25_BOARD=1 \
+  -DFANARGB_NATIVE_USB_BUILD=1 -DFANARGB_N16R8_SAFE=1 \
+  -DFANARGB_N16R8_FAN2_REROUTED=1 -DFANARGB_N16R8_PROTOTYPE=1 \
+  -DFANARGB_LOCAL_SENSORS_ENABLED=1 -Itest/native/mock -Iinclude \
+  test/native/mock/Arduino.cpp src/FanController.cpp src/ArgbController.cpp \
+  src/CoolingController.cpp src/NetworkRgbBridge.cpp src/MqttBridge.cpp \
+  src/PcPowerController.cpp src/HardwareTemperature.cpp src/SerialConsole.cpp \
+  test/native/test_lc25_profile.cpp -o "$out"
+"$out"
+
+# Actual LC25 optocoupler polarities differ from the legacy PC interface.
+g++ -std=c++17 -Wall -Wextra -Werror -DFANARGB_LC25_BOARD=1 \
+  -DFANARGB_NATIVE_USB_BUILD=1 -DFANARGB_N16R8_SAFE=1 \
+  -DFANARGB_N16R8_FAN2_REROUTED=1 -DFANARGB_N16R8_PROTOTYPE=1 \
+  -Itest/native/mock -Iinclude test/native/mock/Arduino.cpp \
+  src/PcPowerController.cpp test/native/test_pc_power_lc25.cpp -o "$out"
+"$out"

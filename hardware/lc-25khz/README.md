@@ -1,6 +1,24 @@
 # NotOnlyFans LC25 draft — NOT FOR FABRICATION
 
-Source: `hardware-unrouted/46625236590-1`, commit `71a40943ffd967a5622ea8a50c256c51ea80c305`, PCB blob `2f4230d0484df26c8288518bffcf2eccca978daa`. Original Altium and main remain intact. All eight channels have revised electrical connectivity; existing unchanged footprints and original edges retained. New and enlarged footprints are deliberately staged outside the board until placement is redesigned.
+Active working board: `NotOnlyFans.kicad_pcb` in this directory. The original Altium sources remain intact. All eight channels have revised LC25 electrical connectivity, and the new/enlarged components are now placed inside the original outline. The board remains an unrouted engineering draft.
+
+Original import source: `hardware-unrouted/46625236590-1`, commit `71a40943ffd967a5622ea8a50c256c51ea80c305`, PCB blob `2f4230d0484df26c8288518bffcf2eccca978daa`. Placement V2 starts from `bef0a44ac1e4dd3ff92f7feda7daccf0e9fa2d45`; exact source/result hashes and checks are recorded in `placement-report.json`.
+
+## Симетричне компонування V2
+
+![Компонування LC25 з обох сторін](placement-v2.png)
+
+- Вісім дроселів розташовані у двох рядах по чотири, з точним кроком **20,8 мм**, симетрично відносно центру плати. Їхні центри по X: 117,3011 / 138,1011 / 158,9011 / 179,7011 мм; по Y: 88,0036 / 122,0036 мм.
+- Драйвери, їхня обв’язка та вихідні конденсатори утворюють повторювані групи восьми каналів. Відповідні верхні й нижні групи віддзеркалені за положенням відносно Y = 105,0036 мм. Для обв’язки збережено крок каналів **24,2 мм**.
+- Переміщено 195 компонентів разом із потрібною обв’язкою. `5R15` перенесено на верх, `6C6` — на низ, щоб сторони монтажу відповідали іншим каналам. Контур, усі зовнішні роз’єми, кнопка SW1 і модуль ESP32 збережені на своїх місцях.
+- Прибрано накладання біля `8JP1` і звільнено заборонену зону антени ESP32. Для джамперів і Q4 додатково перевірено приблизні габарити корпусів, яких немає в імпортованих футпринтах.
+- Підписи прив’язані до компонентів і вирівняні горизонтально: 203 — на шовкографії, 137 у щільних місцях — на шарах `F.Fab` / `B.Fab`. Для перегляду всіх позначень увімкни обидва Fab-шари. Старі рамки каналів і службові примітки перенесені на `Dwgs.User`; цей шар можна вимкнути для чистого огляду.
+
+**Векторний перегляд:** [верх](placement-v2-front.svg) · [низ, дзеркальний вигляд зі зворотного боку](placement-v2-back.svg).
+
+Перевірено збереження всіх 340 футпринтів, 948 майданчиків і 171 іменованої мережі; номери, розміри, отвори та електричні з’єднання майданчиків не змінені. Контур, налаштування плати та вбудовані моделі збережені.
+
+Локальна перевірка KiCad 9.0.2 виконана на тимчасовій сумісній копії; робочий файл залишено у початковому форматі KiCad 10. DRC показує **8 попередніх помилок футпринта J4**: 4 annular-width і 4 hole-clearance. Нових замикань, накладань courtyard, порушень зони антени чи шовкографії немає. Залишаються 199 попереджень конфігурації бібліотек, 27 попереджень padstack та **499 нез’єднаних зв’язків**. Це завершене компонування для подальшого трасування, а не виробничий випуск.
 
 ## Native deliverables
 - NotOnlyFans.kicad_pcb: 340 footprints, zero traces/arcs/vias.
@@ -17,7 +35,7 @@ Q1 drains and D1 cathode -> FAN_SW, D1 anode GND. L1 680uH between FAN_SW and FA
 - C2 Panasonic EEE-FK1V470P, 47uF / 35V, 6.3mm diameter; generic capacitor/other land patterns require verification.
 - 12V, 25kHz, 0.5A assumed, D=50%: ideal CCM delta IL=0.176 A peak-to-peak, capacitor ripple 18.8mV excluding ESR, f0=890Hz. DCR drop up to 0.315V at 0.5A (25 C). Open-loop buck is not regulated, especially in DCM/no-load. No current limit; validate short-circuit protection, LC damping, overshoot, rail reverse current, TACH, switching losses, thermal and eight-channel load on a current-limited bench. Do not power a damaged controller.
 - Firmware defaults and FAN_DC_PWM_VALIDATED lock remain unchanged. Set 25kHz only for qualified test stage, then recalibrate.
-- Placement/routing and full schematic synchronization are pending. No Gerbers or manufacturing approval.
+- Placement V2 is recorded above. Routing, full schematic synchronization and manufacturing qualification are pending. No Gerbers or manufacturing approval.
 
 Datasheets:
 - https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/20002052D.pdf
