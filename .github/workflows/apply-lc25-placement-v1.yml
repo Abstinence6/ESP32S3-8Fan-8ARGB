@@ -1,0 +1,33 @@
+name: Hardware - apply LC25 placement V1 once
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/apply-lc25-placement-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Apply checked placement to original blob
+        run: |
+          set -euo pipefail
+          test "$(git hash-object hardware/lc-25khz/NotOnlyFans.kicad_pcb)" = fede9baa9174db7f605c7f137e8b9724dda877e3
+          node hardware/lc-25khz/apply-placement-v1.mjs
+          git diff --stat
+          git add -- hardware/lc-25khz/NotOnlyFans.kicad_pcb hardware/lc-25khz/placement-report.json
+          git -c user.name='hardware-lc25[bot]' -c user.email='hardware-lc25[bot]@users.noreply.github.com' commit -m "Place all LC25 components inside original PCB outline - unrouted draft"
+          git push origin HEAD:refs/heads/main
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LC25-placement-V1
+          path: |
+            hardware/lc-25khz/NotOnlyFans.kicad_pcb
+            hardware/lc-25khz/placement-report.json
+          if-no-files-found: error
