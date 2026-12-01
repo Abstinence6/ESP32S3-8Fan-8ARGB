@@ -60,7 +60,7 @@ def strip_routing(path):
     for name, a, b in items:
         if name not in ROUTING:
             continue
-        line = original.rfind(b"\n", cursor, a) + 1
+        line = original.rfind(b"\n", 0, a) + 1
         if line >= cursor and not original[line:a].strip():
             a = line
         newline = original.find(b"\n", b)
