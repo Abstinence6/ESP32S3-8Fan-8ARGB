@@ -1,0 +1,2159 @@
+{
+  "status": "DRAFT_UNROUTED_NOT_FOR_FABRICATION",
+  "source_blob": "2f4230d0484df26c8288518bffcf2eccca978daa",
+  "frequency_hz": 25000,
+  "nominal_assumed_current_a": 0.5,
+  "old_footprints": 276,
+  "added_footprints": 64,
+  "final_footprints": 340,
+  "changed_footprints": 96,
+  "tracks": 0,
+  "verified_channels": 8,
+  "changes": [
+    {
+      "ref": "1Q1",
+      "old": "DMP6023LSS / SO-8",
+      "value": "DMP6023LSS / SO-8",
+      "changes": {
+        "5": [
+          "1FAN_VOUT",
+          "1FAN_SW"
+        ],
+        "6": [
+          "1FAN_VOUT",
+          "1FAN_SW"
+        ],
+        "7": [
+          "1FAN_VOUT",
+          "1FAN_SW"
+        ],
+        "8": [
+          "1FAN_VOUT",
+          "1FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "1D1",
+      "old": "B340A-LS / SMA",
+      "value": "B340A-LS / SMA",
+      "changes": {
+        "1": [
+          "1FAN_VOUT",
+          "1FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "1Q2",
+      "old": "MMBT3904",
+      "value": "BSS138BK",
+      "changes": {
+        "3": [
+          "1DC",
+          "1DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "1R2",
+      "old": "1k",
+      "value": "1k",
+      "changes": {
+        "1": [
+          "1PWM_DC_DRV",
+          "1PWM_INV"
+        ]
+      }
+    },
+    {
+      "ref": "1R4",
+      "old": "1k / 0.25W",
+      "value": "47R",
+      "changes": {
+        "2": [
+          "1DC",
+          "1DRV_OUT"
+        ]
+      }
+    },
+    {
+      "ref": "1R5",
+      "old": "10k / 0.25W",
+      "value": "4.7k",
+      "changes": {
+        "2": [
+          "1GATE",
+          "1DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "1D2",
+      "old": "BZT52C12",
+      "value": "BZT52C15-7-F",
+      "changes": {}
+    },
+    {
+      "ref": "1JP1",
+      "old": "2-pin shunt, default OPEN",
+      "value": "2-pin shunt, closed = 4-pin PWM",
+      "changes": {
+        "1": [
+          "1DC",
+          "1DB"
+        ]
+      }
+    },
+    {
+      "ref": "1R7",
+      "old": "10k",
+      "value": "10k",
+      "changes": {
+        "1": [
+          "1PWM_INV",
+          "GND"
+        ],
+        "2": [
+          "1PWM_DC_FILT",
+          "1U1B_IN"
+        ]
+      }
+    },
+    {
+      "ref": "1C4",
+      "old": "22n",
+      "value": "100n / 50V",
+      "changes": {
+        "1": [
+          "1PWM_DC_FILT",
+          "+12V"
+        ]
+      }
+    },
+    {
+      "ref": "1U1",
+      "old": "SN74LVC2G14DCKR",
+      "value": "SN74LVC2G14DCKR",
+      "changes": {
+        "3": [
+          "1PWM_DC_FILT",
+          "1U1B_IN"
+        ],
+        "4": [
+          "1PWM_DC_DRV",
+          ""
+        ]
+      }
+    },
+    {
+      "ref": "1C2",
+      "old": "10u/35V DNP",
+      "value": "47u/35V EEE-FK1V470P",
+      "placement": "staged larger case",
+      "changes": {}
+    },
+    {
+      "ref": "2Q1",
+      "old": "DMP6023LSS / SO-8",
+      "value": "DMP6023LSS / SO-8",
+      "changes": {
+        "5": [
+          "2FAN_VOUT",
+          "2FAN_SW"
+        ],
+        "6": [
+          "2FAN_VOUT",
+          "2FAN_SW"
+        ],
+        "7": [
+          "2FAN_VOUT",
+          "2FAN_SW"
+        ],
+        "8": [
+          "2FAN_VOUT",
+          "2FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "2D1",
+      "old": "B340A-LS / SMA",
+      "value": "B340A-LS / SMA",
+      "changes": {
+        "1": [
+          "2FAN_VOUT",
+          "2FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "2Q2",
+      "old": "MMBT3904",
+      "value": "BSS138BK",
+      "changes": {
+        "3": [
+          "2DC",
+          "2DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "2R2",
+      "old": "1k",
+      "value": "1k",
+      "changes": {
+        "1": [
+          "2PWM_DC_DRV",
+          "2PWM_INV"
+        ]
+      }
+    },
+    {
+      "ref": "2R4",
+      "old": "1k / 0.25W",
+      "value": "47R",
+      "changes": {
+        "2": [
+          "2DC",
+          "2DRV_OUT"
+        ]
+      }
+    },
+    {
+      "ref": "2R5",
+      "old": "10k / 0.25W",
+      "value": "4.7k",
+      "changes": {
+        "2": [
+          "2GATE",
+          "2DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "2D2",
+      "old": "BZT52C12",
+      "value": "BZT52C15-7-F",
+      "changes": {}
+    },
+    {
+      "ref": "2JP1",
+      "old": "2-pin shunt, default OPEN",
+      "value": "2-pin shunt, closed = 4-pin PWM",
+      "changes": {
+        "1": [
+          "2DC",
+          "2DB"
+        ]
+      }
+    },
+    {
+      "ref": "2R7",
+      "old": "10k",
+      "value": "10k",
+      "changes": {
+        "1": [
+          "2PWM_INV",
+          "GND"
+        ],
+        "2": [
+          "2PWM_DC_FILT",
+          "2U1B_IN"
+        ]
+      }
+    },
+    {
+      "ref": "2C4",
+      "old": "22n",
+      "value": "100n / 50V",
+      "changes": {
+        "1": [
+          "2PWM_DC_FILT",
+          "+12V"
+        ]
+      }
+    },
+    {
+      "ref": "2U1",
+      "old": "SN74LVC2G14DCKR",
+      "value": "SN74LVC2G14DCKR",
+      "changes": {
+        "3": [
+          "2PWM_DC_FILT",
+          "2U1B_IN"
+        ],
+        "4": [
+          "2PWM_DC_DRV",
+          ""
+        ]
+      }
+    },
+    {
+      "ref": "2C2",
+      "old": "10u/35V DNP",
+      "value": "47u/35V EEE-FK1V470P",
+      "placement": "staged larger case",
+      "changes": {}
+    },
+    {
+      "ref": "3Q1",
+      "old": "DMP6023LSS / SO-8",
+      "value": "DMP6023LSS / SO-8",
+      "changes": {
+        "5": [
+          "3FAN_VOUT",
+          "3FAN_SW"
+        ],
+        "6": [
+          "3FAN_VOUT",
+          "3FAN_SW"
+        ],
+        "7": [
+          "3FAN_VOUT",
+          "3FAN_SW"
+        ],
+        "8": [
+          "3FAN_VOUT",
+          "3FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "3D1",
+      "old": "B340A-LS / SMA",
+      "value": "B340A-LS / SMA",
+      "changes": {
+        "1": [
+          "3FAN_VOUT",
+          "3FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "3Q2",
+      "old": "MMBT3904",
+      "value": "BSS138BK",
+      "changes": {
+        "3": [
+          "3DC",
+          "3DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "3R2",
+      "old": "1k",
+      "value": "1k",
+      "changes": {
+        "1": [
+          "3PWM_DC_DRV",
+          "3PWM_INV"
+        ]
+      }
+    },
+    {
+      "ref": "3R4",
+      "old": "1k / 0.25W",
+      "value": "47R",
+      "changes": {
+        "2": [
+          "3DC",
+          "3DRV_OUT"
+        ]
+      }
+    },
+    {
+      "ref": "3R5",
+      "old": "10k / 0.25W",
+      "value": "4.7k",
+      "changes": {
+        "2": [
+          "3GATE",
+          "3DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "3D2",
+      "old": "BZT52C12",
+      "value": "BZT52C15-7-F",
+      "changes": {}
+    },
+    {
+      "ref": "3JP1",
+      "old": "2-pin shunt, default OPEN",
+      "value": "2-pin shunt, closed = 4-pin PWM",
+      "changes": {
+        "1": [
+          "3DC",
+          "3DB"
+        ]
+      }
+    },
+    {
+      "ref": "3R7",
+      "old": "10k",
+      "value": "10k",
+      "changes": {
+        "1": [
+          "3PWM_INV",
+          "GND"
+        ],
+        "2": [
+          "3PWM_DC_FILT",
+          "3U1B_IN"
+        ]
+      }
+    },
+    {
+      "ref": "3C4",
+      "old": "22n",
+      "value": "100n / 50V",
+      "changes": {
+        "1": [
+          "3PWM_DC_FILT",
+          "+12V"
+        ]
+      }
+    },
+    {
+      "ref": "3U1",
+      "old": "SN74LVC2G14DCKR",
+      "value": "SN74LVC2G14DCKR",
+      "changes": {
+        "3": [
+          "3PWM_DC_FILT",
+          "3U1B_IN"
+        ],
+        "4": [
+          "3PWM_DC_DRV",
+          ""
+        ]
+      }
+    },
+    {
+      "ref": "3C2",
+      "old": "10u/35V DNP",
+      "value": "47u/35V EEE-FK1V470P",
+      "placement": "staged larger case",
+      "changes": {}
+    },
+    {
+      "ref": "4Q1",
+      "old": "DMP6023LSS / SO-8",
+      "value": "DMP6023LSS / SO-8",
+      "changes": {
+        "5": [
+          "4FAN_VOUT",
+          "4FAN_SW"
+        ],
+        "6": [
+          "4FAN_VOUT",
+          "4FAN_SW"
+        ],
+        "7": [
+          "4FAN_VOUT",
+          "4FAN_SW"
+        ],
+        "8": [
+          "4FAN_VOUT",
+          "4FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "4D1",
+      "old": "B340A-LS / SMA",
+      "value": "B340A-LS / SMA",
+      "changes": {
+        "1": [
+          "4FAN_VOUT",
+          "4FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "4Q2",
+      "old": "MMBT3904",
+      "value": "BSS138BK",
+      "changes": {
+        "3": [
+          "4DC",
+          "4DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "4R2",
+      "old": "1k",
+      "value": "1k",
+      "changes": {
+        "1": [
+          "4PWM_DC_DRV",
+          "4PWM_INV"
+        ]
+      }
+    },
+    {
+      "ref": "4R4",
+      "old": "1k / 0.25W",
+      "value": "47R",
+      "changes": {
+        "2": [
+          "4DC",
+          "4DRV_OUT"
+        ]
+      }
+    },
+    {
+      "ref": "4R5",
+      "old": "10k / 0.25W",
+      "value": "4.7k",
+      "changes": {
+        "2": [
+          "4GATE",
+          "4DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "4D2",
+      "old": "BZT52C12",
+      "value": "BZT52C15-7-F",
+      "changes": {}
+    },
+    {
+      "ref": "4JP1",
+      "old": "2-pin shunt, default OPEN",
+      "value": "2-pin shunt, closed = 4-pin PWM",
+      "changes": {
+        "1": [
+          "4DC",
+          "4DB"
+        ]
+      }
+    },
+    {
+      "ref": "4R7",
+      "old": "10k",
+      "value": "10k",
+      "changes": {
+        "1": [
+          "4PWM_INV",
+          "GND"
+        ],
+        "2": [
+          "4PWM_DC_FILT",
+          "4U1B_IN"
+        ]
+      }
+    },
+    {
+      "ref": "4C4",
+      "old": "22n",
+      "value": "100n / 50V",
+      "changes": {
+        "1": [
+          "4PWM_DC_FILT",
+          "+12V"
+        ]
+      }
+    },
+    {
+      "ref": "4U1",
+      "old": "SN74LVC2G14DCKR",
+      "value": "SN74LVC2G14DCKR",
+      "changes": {
+        "3": [
+          "4PWM_DC_FILT",
+          "4U1B_IN"
+        ],
+        "4": [
+          "4PWM_DC_DRV",
+          ""
+        ]
+      }
+    },
+    {
+      "ref": "4C2",
+      "old": "10u/35V DNP",
+      "value": "47u/35V EEE-FK1V470P",
+      "placement": "staged larger case",
+      "changes": {}
+    },
+    {
+      "ref": "5Q1",
+      "old": "DMP6023LSS / SO-8",
+      "value": "DMP6023LSS / SO-8",
+      "changes": {
+        "5": [
+          "5FAN_VOUT",
+          "5FAN_SW"
+        ],
+        "6": [
+          "5FAN_VOUT",
+          "5FAN_SW"
+        ],
+        "7": [
+          "5FAN_VOUT",
+          "5FAN_SW"
+        ],
+        "8": [
+          "5FAN_VOUT",
+          "5FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "5D1",
+      "old": "B340A-LS / SMA",
+      "value": "B340A-LS / SMA",
+      "changes": {
+        "1": [
+          "5FAN_VOUT",
+          "5FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "5Q2",
+      "old": "MMBT3904",
+      "value": "BSS138BK",
+      "changes": {
+        "3": [
+          "5DC",
+          "5DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "5R2",
+      "old": "1k",
+      "value": "1k",
+      "changes": {
+        "1": [
+          "5PWM_DC_DRV",
+          "5PWM_INV"
+        ]
+      }
+    },
+    {
+      "ref": "5R4",
+      "old": "1k / 0.25W",
+      "value": "47R",
+      "changes": {
+        "2": [
+          "5DC",
+          "5DRV_OUT"
+        ]
+      }
+    },
+    {
+      "ref": "5R5",
+      "old": "10k / 0.25W",
+      "value": "4.7k",
+      "changes": {
+        "2": [
+          "5GATE",
+          "5DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "5D2",
+      "old": "BZT52C12",
+      "value": "BZT52C15-7-F",
+      "changes": {}
+    },
+    {
+      "ref": "5JP1",
+      "old": "2-pin shunt, default OPEN",
+      "value": "2-pin shunt, closed = 4-pin PWM",
+      "changes": {
+        "1": [
+          "5DC",
+          "5DB"
+        ]
+      }
+    },
+    {
+      "ref": "5R7",
+      "old": "10k",
+      "value": "10k",
+      "changes": {
+        "1": [
+          "5PWM_INV",
+          "GND"
+        ],
+        "2": [
+          "5PWM_DC_FILT",
+          "5U1B_IN"
+        ]
+      }
+    },
+    {
+      "ref": "5C4",
+      "old": "22n",
+      "value": "100n / 50V",
+      "changes": {
+        "1": [
+          "5PWM_DC_FILT",
+          "+12V"
+        ]
+      }
+    },
+    {
+      "ref": "5U1",
+      "old": "SN74LVC2G14DCKR",
+      "value": "SN74LVC2G14DCKR",
+      "changes": {
+        "3": [
+          "5PWM_DC_FILT",
+          "5U1B_IN"
+        ],
+        "4": [
+          "5PWM_DC_DRV",
+          ""
+        ]
+      }
+    },
+    {
+      "ref": "5C2",
+      "old": "10u/35V DNP",
+      "value": "47u/35V EEE-FK1V470P",
+      "placement": "staged larger case",
+      "changes": {}
+    },
+    {
+      "ref": "6Q1",
+      "old": "DMP6023LSS / SO-8",
+      "value": "DMP6023LSS / SO-8",
+      "changes": {
+        "5": [
+          "6FAN_VOUT",
+          "6FAN_SW"
+        ],
+        "6": [
+          "6FAN_VOUT",
+          "6FAN_SW"
+        ],
+        "7": [
+          "6FAN_VOUT",
+          "6FAN_SW"
+        ],
+        "8": [
+          "6FAN_VOUT",
+          "6FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "6D1",
+      "old": "B340A-LS / SMA",
+      "value": "B340A-LS / SMA",
+      "changes": {
+        "1": [
+          "6FAN_VOUT",
+          "6FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "6Q2",
+      "old": "MMBT3904",
+      "value": "BSS138BK",
+      "changes": {
+        "3": [
+          "6DC",
+          "6DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "6R2",
+      "old": "1k",
+      "value": "1k",
+      "changes": {
+        "1": [
+          "6PWM_DC_DRV",
+          "6PWM_INV"
+        ]
+      }
+    },
+    {
+      "ref": "6R4",
+      "old": "1k / 0.25W",
+      "value": "47R",
+      "changes": {
+        "2": [
+          "6DC",
+          "6DRV_OUT"
+        ]
+      }
+    },
+    {
+      "ref": "6R5",
+      "old": "10k / 0.25W",
+      "value": "4.7k",
+      "changes": {
+        "2": [
+          "6GATE",
+          "6DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "6D2",
+      "old": "BZT52C12",
+      "value": "BZT52C15-7-F",
+      "changes": {}
+    },
+    {
+      "ref": "6JP1",
+      "old": "2-pin shunt, default OPEN",
+      "value": "2-pin shunt, closed = 4-pin PWM",
+      "changes": {
+        "1": [
+          "6DC",
+          "6DB"
+        ]
+      }
+    },
+    {
+      "ref": "6R7",
+      "old": "10k",
+      "value": "10k",
+      "changes": {
+        "1": [
+          "6PWM_INV",
+          "GND"
+        ],
+        "2": [
+          "6PWM_DC_FILT",
+          "6U1B_IN"
+        ]
+      }
+    },
+    {
+      "ref": "6C4",
+      "old": "22n",
+      "value": "100n / 50V",
+      "changes": {
+        "1": [
+          "6PWM_DC_FILT",
+          "+12V"
+        ]
+      }
+    },
+    {
+      "ref": "6U1",
+      "old": "SN74LVC2G14DCKR",
+      "value": "SN74LVC2G14DCKR",
+      "changes": {
+        "3": [
+          "6PWM_DC_FILT",
+          "6U1B_IN"
+        ],
+        "4": [
+          "6PWM_DC_DRV",
+          ""
+        ]
+      }
+    },
+    {
+      "ref": "6C2",
+      "old": "10u/35V DNP",
+      "value": "47u/35V EEE-FK1V470P",
+      "placement": "staged larger case",
+      "changes": {}
+    },
+    {
+      "ref": "7Q1",
+      "old": "DMP6023LSS / SO-8",
+      "value": "DMP6023LSS / SO-8",
+      "changes": {
+        "5": [
+          "7FAN_VOUT",
+          "7FAN_SW"
+        ],
+        "6": [
+          "7FAN_VOUT",
+          "7FAN_SW"
+        ],
+        "7": [
+          "7FAN_VOUT",
+          "7FAN_SW"
+        ],
+        "8": [
+          "7FAN_VOUT",
+          "7FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "7D1",
+      "old": "B340A-LS / SMA",
+      "value": "B340A-LS / SMA",
+      "changes": {
+        "1": [
+          "7FAN_VOUT",
+          "7FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "7Q2",
+      "old": "MMBT3904",
+      "value": "BSS138BK",
+      "changes": {
+        "3": [
+          "7DC",
+          "7DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "7R2",
+      "old": "1k",
+      "value": "1k",
+      "changes": {
+        "1": [
+          "7PWM_DC_DRV",
+          "7PWM_INV"
+        ]
+      }
+    },
+    {
+      "ref": "7R4",
+      "old": "1k / 0.25W",
+      "value": "47R",
+      "changes": {
+        "2": [
+          "7DC",
+          "7DRV_OUT"
+        ]
+      }
+    },
+    {
+      "ref": "7R5",
+      "old": "10k / 0.25W",
+      "value": "4.7k",
+      "changes": {
+        "2": [
+          "7GATE",
+          "7DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "7D2",
+      "old": "BZT52C12",
+      "value": "BZT52C15-7-F",
+      "changes": {}
+    },
+    {
+      "ref": "7JP1",
+      "old": "2-pin shunt, default OPEN",
+      "value": "2-pin shunt, closed = 4-pin PWM",
+      "changes": {
+        "1": [
+          "7DC",
+          "7DB"
+        ]
+      }
+    },
+    {
+      "ref": "7R7",
+      "old": "10k",
+      "value": "10k",
+      "changes": {
+        "1": [
+          "7PWM_INV",
+          "GND"
+        ],
+        "2": [
+          "7PWM_DC_FILT",
+          "7U1B_IN"
+        ]
+      }
+    },
+    {
+      "ref": "7C4",
+      "old": "22n",
+      "value": "100n / 50V",
+      "changes": {
+        "1": [
+          "7PWM_DC_FILT",
+          "+12V"
+        ]
+      }
+    },
+    {
+      "ref": "7U1",
+      "old": "SN74LVC2G14DCKR",
+      "value": "SN74LVC2G14DCKR",
+      "changes": {
+        "3": [
+          "7PWM_DC_FILT",
+          "7U1B_IN"
+        ],
+        "4": [
+          "7PWM_DC_DRV",
+          ""
+        ]
+      }
+    },
+    {
+      "ref": "7C2",
+      "old": "10u/35V DNP",
+      "value": "47u/35V EEE-FK1V470P",
+      "placement": "staged larger case",
+      "changes": {}
+    },
+    {
+      "ref": "8Q1",
+      "old": "DMP6023LSS / SO-8",
+      "value": "DMP6023LSS / SO-8",
+      "changes": {
+        "5": [
+          "8FAN_VOUT",
+          "8FAN_SW"
+        ],
+        "6": [
+          "8FAN_VOUT",
+          "8FAN_SW"
+        ],
+        "7": [
+          "8FAN_VOUT",
+          "8FAN_SW"
+        ],
+        "8": [
+          "8FAN_VOUT",
+          "8FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "8D1",
+      "old": "B340A-LS / SMA",
+      "value": "B340A-LS / SMA",
+      "changes": {
+        "1": [
+          "8FAN_VOUT",
+          "8FAN_SW"
+        ]
+      }
+    },
+    {
+      "ref": "8Q2",
+      "old": "MMBT3904",
+      "value": "BSS138BK",
+      "changes": {
+        "3": [
+          "8DC",
+          "8DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "8R2",
+      "old": "1k",
+      "value": "1k",
+      "changes": {
+        "1": [
+          "8PWM_DC_DRV",
+          "8PWM_INV"
+        ]
+      }
+    },
+    {
+      "ref": "8R4",
+      "old": "1k / 0.25W",
+      "value": "47R",
+      "changes": {
+        "2": [
+          "8DC",
+          "8DRV_OUT"
+        ]
+      }
+    },
+    {
+      "ref": "8R5",
+      "old": "10k / 0.25W",
+      "value": "4.7k",
+      "changes": {
+        "2": [
+          "8GATE",
+          "8DRV_IN"
+        ]
+      }
+    },
+    {
+      "ref": "8D2",
+      "old": "BZT52C12",
+      "value": "BZT52C15-7-F",
+      "changes": {}
+    },
+    {
+      "ref": "8JP1",
+      "old": "2-pin shunt, default OPEN",
+      "value": "2-pin shunt, closed = 4-pin PWM",
+      "changes": {
+        "1": [
+          "8DC",
+          "8DB"
+        ]
+      }
+    },
+    {
+      "ref": "8R7",
+      "old": "10k",
+      "value": "10k",
+      "changes": {
+        "1": [
+          "8PWM_INV",
+          "GND"
+        ],
+        "2": [
+          "8PWM_DC_FILT",
+          "8U1B_IN"
+        ]
+      }
+    },
+    {
+      "ref": "8C4",
+      "old": "22n",
+      "value": "100n / 50V",
+      "changes": {
+        "1": [
+          "8PWM_DC_FILT",
+          "+12V"
+        ]
+      }
+    },
+    {
+      "ref": "8U1",
+      "old": "SN74LVC2G14DCKR",
+      "value": "SN74LVC2G14DCKR",
+      "changes": {
+        "3": [
+          "8PWM_DC_FILT",
+          "8U1B_IN"
+        ],
+        "4": [
+          "8PWM_DC_DRV",
+          ""
+        ]
+      }
+    },
+    {
+      "ref": "8C2",
+      "old": "10u/35V DNP",
+      "value": "47u/35V EEE-FK1V470P",
+      "placement": "staged larger case",
+      "changes": {}
+    }
+  ],
+  "added": [
+    {
+      "ref": "1L1",
+      "value": "680uH MSS1210-684KED",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "1FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "1FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "1U2",
+      "value": "MCP1401T-E/OT",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "net": "+12V"
+        },
+        {
+          "pin": "3",
+          "net": "1DRV_IN"
+        },
+        {
+          "pin": "4",
+          "net": "GND"
+        },
+        {
+          "pin": "5",
+          "net": "1DRV_OUT"
+        }
+      ]
+    },
+    {
+      "ref": "1C5",
+      "value": "1u / 50V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "1C6",
+      "value": "100n / 50V",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "1FAN_VOUT"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "1C7",
+      "value": "10u / 25V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "1R14",
+      "value": "100k",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "1GATE"
+        }
+      ]
+    },
+    {
+      "ref": "1R15",
+      "value": "0R / DNP bypass",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "1FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "1FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "1D5",
+      "value": "B340A-LS / SMA",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "1FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "2L1",
+      "value": "680uH MSS1210-684KED",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "2FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "2FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "2U2",
+      "value": "MCP1401T-E/OT",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "net": "+12V"
+        },
+        {
+          "pin": "3",
+          "net": "2DRV_IN"
+        },
+        {
+          "pin": "4",
+          "net": "GND"
+        },
+        {
+          "pin": "5",
+          "net": "2DRV_OUT"
+        }
+      ]
+    },
+    {
+      "ref": "2C5",
+      "value": "1u / 50V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "2C6",
+      "value": "100n / 50V",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "2FAN_VOUT"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "2C7",
+      "value": "10u / 25V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "2R14",
+      "value": "100k",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "2GATE"
+        }
+      ]
+    },
+    {
+      "ref": "2R15",
+      "value": "0R / DNP bypass",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "2FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "2FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "2D5",
+      "value": "B340A-LS / SMA",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "2FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "3L1",
+      "value": "680uH MSS1210-684KED",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "3FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "3FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "3U2",
+      "value": "MCP1401T-E/OT",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "net": "+12V"
+        },
+        {
+          "pin": "3",
+          "net": "3DRV_IN"
+        },
+        {
+          "pin": "4",
+          "net": "GND"
+        },
+        {
+          "pin": "5",
+          "net": "3DRV_OUT"
+        }
+      ]
+    },
+    {
+      "ref": "3C5",
+      "value": "1u / 50V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "3C6",
+      "value": "100n / 50V",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "3FAN_VOUT"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "3C7",
+      "value": "10u / 25V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "3R14",
+      "value": "100k",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "3GATE"
+        }
+      ]
+    },
+    {
+      "ref": "3R15",
+      "value": "0R / DNP bypass",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "3FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "3FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "3D5",
+      "value": "B340A-LS / SMA",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "3FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "4L1",
+      "value": "680uH MSS1210-684KED",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "4FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "4FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "4U2",
+      "value": "MCP1401T-E/OT",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "net": "+12V"
+        },
+        {
+          "pin": "3",
+          "net": "4DRV_IN"
+        },
+        {
+          "pin": "4",
+          "net": "GND"
+        },
+        {
+          "pin": "5",
+          "net": "4DRV_OUT"
+        }
+      ]
+    },
+    {
+      "ref": "4C5",
+      "value": "1u / 50V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "4C6",
+      "value": "100n / 50V",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "4FAN_VOUT"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "4C7",
+      "value": "10u / 25V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "4R14",
+      "value": "100k",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "4GATE"
+        }
+      ]
+    },
+    {
+      "ref": "4R15",
+      "value": "0R / DNP bypass",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "4FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "4FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "4D5",
+      "value": "B340A-LS / SMA",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "4FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "5L1",
+      "value": "680uH MSS1210-684KED",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "5FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "5FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "5U2",
+      "value": "MCP1401T-E/OT",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "net": "+12V"
+        },
+        {
+          "pin": "3",
+          "net": "5DRV_IN"
+        },
+        {
+          "pin": "4",
+          "net": "GND"
+        },
+        {
+          "pin": "5",
+          "net": "5DRV_OUT"
+        }
+      ]
+    },
+    {
+      "ref": "5C5",
+      "value": "1u / 50V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "5C6",
+      "value": "100n / 50V",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "5FAN_VOUT"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "5C7",
+      "value": "10u / 25V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "5R14",
+      "value": "100k",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "5GATE"
+        }
+      ]
+    },
+    {
+      "ref": "5R15",
+      "value": "0R / DNP bypass",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "5FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "5FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "5D5",
+      "value": "B340A-LS / SMA",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "5FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "6L1",
+      "value": "680uH MSS1210-684KED",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "6FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "6FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "6U2",
+      "value": "MCP1401T-E/OT",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "net": "+12V"
+        },
+        {
+          "pin": "3",
+          "net": "6DRV_IN"
+        },
+        {
+          "pin": "4",
+          "net": "GND"
+        },
+        {
+          "pin": "5",
+          "net": "6DRV_OUT"
+        }
+      ]
+    },
+    {
+      "ref": "6C5",
+      "value": "1u / 50V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "6C6",
+      "value": "100n / 50V",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "6FAN_VOUT"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "6C7",
+      "value": "10u / 25V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "6R14",
+      "value": "100k",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "6GATE"
+        }
+      ]
+    },
+    {
+      "ref": "6R15",
+      "value": "0R / DNP bypass",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "6FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "6FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "6D5",
+      "value": "B340A-LS / SMA",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "6FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "7L1",
+      "value": "680uH MSS1210-684KED",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "7FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "7FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "7U2",
+      "value": "MCP1401T-E/OT",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "net": "+12V"
+        },
+        {
+          "pin": "3",
+          "net": "7DRV_IN"
+        },
+        {
+          "pin": "4",
+          "net": "GND"
+        },
+        {
+          "pin": "5",
+          "net": "7DRV_OUT"
+        }
+      ]
+    },
+    {
+      "ref": "7C5",
+      "value": "1u / 50V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "7C6",
+      "value": "100n / 50V",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "7FAN_VOUT"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "7C7",
+      "value": "10u / 25V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "7R14",
+      "value": "100k",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "7GATE"
+        }
+      ]
+    },
+    {
+      "ref": "7R15",
+      "value": "0R / DNP bypass",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "7FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "7FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "7D5",
+      "value": "B340A-LS / SMA",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "7FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "8L1",
+      "value": "680uH MSS1210-684KED",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "8FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "8FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "8U2",
+      "value": "MCP1401T-E/OT",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "GND"
+        },
+        {
+          "pin": "2",
+          "net": "+12V"
+        },
+        {
+          "pin": "3",
+          "net": "8DRV_IN"
+        },
+        {
+          "pin": "4",
+          "net": "GND"
+        },
+        {
+          "pin": "5",
+          "net": "8DRV_OUT"
+        }
+      ]
+    },
+    {
+      "ref": "8C5",
+      "value": "1u / 50V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "8C6",
+      "value": "100n / 50V",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "8FAN_VOUT"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "8C7",
+      "value": "10u / 25V X7R",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "GND"
+        }
+      ]
+    },
+    {
+      "ref": "8R14",
+      "value": "100k",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "8GATE"
+        }
+      ]
+    },
+    {
+      "ref": "8R15",
+      "value": "0R / DNP bypass",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "8FAN_SW"
+        },
+        {
+          "pin": "2",
+          "net": "8FAN_VOUT"
+        }
+      ]
+    },
+    {
+      "ref": "8D5",
+      "value": "B340A-LS / SMA",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+12V"
+        },
+        {
+          "pin": "2",
+          "net": "8FAN_VOUT"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Structural and net verification only; not ERC/DRC signoff",
+    "Root schematic not migrated; channel review sheet only",
+    "New footprints staged outside outline",
+    "No physical startup/stall, EMI or thermal tests",
+    "No output current limit; require bench qualification"
+  ]
+}
