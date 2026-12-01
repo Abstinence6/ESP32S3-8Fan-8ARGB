@@ -39,6 +39,7 @@ jobs:
       ready: ${{ steps.review.outputs.ready }}
       legacy: ${{ steps.review.outputs.legacy }}
       current_preview: ${{ steps.review.outputs.current_preview }}
+      preview_ok: ${{ steps.preview_check.outputs.ok }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -145,6 +146,41 @@ jobs:
             echo "::warning::KiCanvas bundle unavailable; static preview retained."
           fi
           python3 hardware/tools/web_viewer.py --site hardware-build/site --source "$source" --bundle hardware-build/kicanvas/kicanvas.js --license hardware-build/kicanvas/LICENSE.md "${args[@]}"
+      - name: Verify unrouted interactive preview
+        id: preview_check
+        if: steps.review.outputs.current_preview == 'true'
+        run: |
+          set -euo pipefail
+          site=hardware-build/site
+          source=hardware-build/current-preview-native
+          test -s "$site/viewer/index.html"
+          test -s "$site/viewer/kicanvas.js"
+          test -s "$site/current-preview-kicad.zip"
+          cmp "$source/NotOnlyFans.kicad_pcb" "$site/viewer/files/NotOnlyFans.kicad_pcb"
+          PYTHONPATH=hardware/tools python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from strip_routing import board_items, ROUTING
+
+          source = Path("hardware-build/current-preview-native")
+          site = Path("hardware-build/site")
+          report = json.loads((source / "current-preview-provenance.json").read_text())
+          status = json.loads((site / "status.json").read_text())
+          items = list(board_items((source / "NotOnlyFans.kicad_pcb").read_bytes()))
+          count = sum(name == b"footprint" for name, _, _ in items)
+          if not count or any(name in ROUTING for name, _, _ in items):
+              raise SystemExit("Preview PCB is empty or still contains routing")
+          if count != report["routing_removed"]["footprints_preserved"]:
+              raise SystemExit("Preview footprint count differs from provenance")
+          if status.get("rules_pass") is not False:
+              raise SystemExit("Unverified preview must never claim passed design rules")
+          if status.get("routing_removed") != report["routing_removed"]:
+              raise SystemExit("Preview routing report differs from provenance")
+          if "<kicanvas-embed" not in (site / "viewer/index.html").read_text():
+              raise SystemExit("Interactive viewer not embedded")
+          print(f"Preview verified: {count} footprints, zero tracks/arcs/vias")
+          PY
+          echo "ok=true" >> "$GITHUB_OUTPUT"
       - name: Upload mobile preview and verification reports
         uses: actions/upload-artifact@v4
         with:
@@ -239,7 +275,20 @@ jobs:
     needs: review
     runs-on: ubuntu-latest
     steps:
-      - name: Fail if native verification or export failed
+      - name: Check explicit unrouted preview (not design approval)
+        if: needs.review.outputs.current_preview == 'true' && inputs.manufacturing_draft != true
+        env:
+          PREVIEW_OK: ${{ needs.review.outputs.preview_ok }}
+        run: |
+          test "$PREVIEW_OK" = "true"
+          echo "::warning::Unrouted preview verified; native schematic/ERC/DRC approval NOT granted. Manufacturing remains blocked."
+          echo "Preview-only success. Native verification has not passed; no manufacturing approval." >> "$GITHUB_STEP_SUMMARY"
+      - name: Require native verification for manufacturing or normal review
+        if: needs.review.outputs.current_preview != 'true' || inputs.manufacturing_draft == true
         env:
           REVIEW_EXIT: ${{ needs.review.outputs.rules }}
-        run: test "$REVIEW_EXIT" = "0"
+          READY: ${{ needs.review.outputs.ready }}
+          DRAFT: ${{ inputs.manufacturing_draft }}
+        run: |
+          if [ "$DRAFT" = true ]; then test "$READY" = true || exit 1; fi
+          test "$REVIEW_EXIT" = "0"
