@@ -1,0 +1,73 @@
+name: Hardware - LC25 candidate
+on:
+  push:
+    branches: [hardware-lc-25khz]
+    paths:
+      - 'hardware/lc-25khz/build.mjs'
+      - '.github/workflows/hardware-lc25.yml'
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 71a40943ffd967a5622ea8a50c256c51ea80c305
+          path: source-board
+          lfs: true
+          persist-credentials: false
+      - name: Generate and check native draft
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=source-board/hardware/unrouted-kicad/NotOnlyFans.kicad_pcb
+          test "$(git hash-object "$src")" = "2f4230d0484df26c8288518bffcf2eccca978daa"
+          node hardware/lc-25khz/build.mjs "$src" hardware/lc-25khz
+      - name: Save actual native files
+        uses: actions/upload-artifact@v4
+        with:
+          name: LC25-native-draft
+          path: hardware/lc-25khz/
+          if-no-files-found: error
+      - name: Commit draft to candidate branch only
+        run: |
+          set -euo pipefail
+          git add -- hardware/lc-25khz/NotOnlyFans.kicad_pcb hardware/lc-25khz/FanARGB_Channel_LC.kicad_sch hardware/lc-25khz/channel-pad-netlist.csv hardware/lc-25khz/eco-report.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='hardware-lc25[bot]' -c user.email='hardware-lc25[bot]@users.noreply.github.com' commit -m "Generate native LC25 draft for all 8 channels"
+            git push origin HEAD:refs/heads/hardware-lc-25khz
+          fi
+  parse:
+    needs: generate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: LC25-native-draft
+          path: lc
+      - name: Parse native schematic and board with KiCad CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p checks
+          docker pull kicad/kicad:nightly-full
+          docker run --rm --network none --user "$(id -u):$(id -g)" --env HOME=/tmp --entrypoint /bin/sh -v "$PWD/lc:/lc:ro" -v "$PWD/checks:/out" kicad/kicad:nightly-full -c '
+            set -e
+            kicad-cli sch export netlist --format kicadxml -o /out/channel.xml /lc/FanARGB_Channel_LC.kicad_sch
+            kicad-cli pcb drc --format json -o /out/drc.json /lc/NotOnlyFans.kicad_pcb
+            kicad-cli sch export svg -o /out/schematic/ /lc/FanARGB_Channel_LC.kicad_sch
+          '
+          test -s checks/channel.xml
+          test -s checks/drc.json
+          echo "CLI parsing only; no design or fabrication approval." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: LC25-cli-checks
+          path: checks/
